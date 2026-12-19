@@ -27,7 +27,3 @@ def inter_ident (a : Set α) : a ∩ ∅ = ∅ :=
     ⟨ λ ⟨_, e⟩ => e
     , λ a => False.elim a
     ⟩
-
-variable (ℝ : Type)
-
-def sup : Set ℝ → ℝ := sorry
