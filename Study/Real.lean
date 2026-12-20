@@ -1,5 +1,7 @@
+import Study.Set
+
 namespace Study
-namespace Reals
+namespace Real
 
 def exists_unique := λ α (motive : α → Prop) =>
   Σ' x : α, motive x ∧ (∀ y : α, motive y → x = y)
@@ -34,15 +36,23 @@ def lt_trans : ∀ x y z : ℝ, lt x y ∧ lt y z → lt x z := sorry
 def lt_sum : ∀ x y z : ℝ, lt y z → lt (add x y) (add x z) := sorry
 def lt_mul : ∀ x y z : ℝ, lt zero x → lt y z → lt (mul x y) (mul x z) := sorry
 
-inductive IsNat : ℝ → Prop
-  | one_is_nat : IsNat one
-  | succ_is_nat : ∀ n : ℝ, IsNat n → IsNat (add one n)
+def lte (x : ℝ) (y : ℝ) := x = y ∨ lt x y
 
 -- notation (priority := high)
 
 -- def is_nat (a : ℝ) : Prop := a = zero ∨ ∃ n : ℝ, is_nat n ∧ add one n = a
 
 def neg := λ x : ℝ => (add_inverse x).1
+def div (x y : ℝ) (non_zero : zero ≠ y) := (mul_inverse y non_zero).1
+
+inductive is_nat : ℝ → Prop
+  | one_is_nat : is_nat one
+  | succ_is_nat : ∀ n : ℝ, is_nat n → is_nat (add one n)
+def ℕ : Set ℝ := is_nat
+def is_integer : ℝ → Prop := λ x ↦ is_nat x ∨ is_nat (neg x)
+def ℤ : Set ℝ := is_integer
+def is_rational : ℝ → Prop := λ x ↦ ∃ n m : ℝ, n ∈ ℤ → m ∈ ℕ → (m_nonzero : zero ≠ m) → div n m m_nonzero = x
+def ℚ : Set ℝ := is_rational
 
 def zero_is_neg_zero : (add_inverse zero).1 = zero :=
   let ⟨nz, nzpz_is_z, _⟩ := add_inverse zero
@@ -52,29 +62,13 @@ def zero_is_neg_zero : (add_inverse zero).1 = zero :=
 def interval : ℝ → ℝ → ℝ → Prop := λ lower upper x => lt lower x ∧ lt x upper
 def around_zero : ℝ → ℝ → Prop := λ upper => interval (neg upper) upper
 
-def abs : Eq ℝ ℝ := λ x => sorry
-
 def sub : ℝ → ℝ → ℝ := λ x y => add x (neg y)
 
-def mul_inverse_lt_reverse : ∀ x : ℝ, lt zero x ↔ lt (add_inverse x).1 zero :=
-  sorry
-def mul_inverse_lt_reverse2 : ∀ x : ℝ, lt x zero ↔ lt zero (add_inverse x).1 :=
-  sorry
-
-def mul_neg_antitone : ∀ k x y : ℝ, lt k zero → lt x y → lt (mul k y) (mul k x) :=
-  λ k x y k_lt_zero x_lt_y ↦
-    let ⟨neg_k, adds_to_zero, _⟩ := add_inverse k
-    let reversed := (mul_inverse_lt_reverse2 k).1 k_lt_zero
-    let what : (add_inverse k).1 = neg_k := rfl
-    let thing := lt_mul (add_inverse k).1 x y reversed
-    sorry
-
-def zero_lt_one : lt zero one := Or.elim (lt_totality zero one)
-  (λ ⟨zero_is_lesser, _, _⟩ => zero_is_lesser)
-  (λ zero_gte => Or.elim zero_gte
-    (λ ⟨one_is_lesser, zero_is_not_lesser, _⟩ =>
-      let absurd_relation := mul_neg_antitone one one zero one_is_lesser one_is_lesser
-      let zero_is_lesser := mul_identity one ▸ mul_identity zero ▸ absurd_relation
-      absurd zero_is_lesser zero_is_not_lesser
-      )
-    (λ ⟨are_equal, _, _⟩ => absurd are_equal zero_one_distinct))
+def is_upper_bound (set : Set ℝ) (x : ℝ) := ∀ y : ℝ, y ∈ set → lt y x
+def is_bounded (set : Set ℝ) := ∃ x : ℝ, is_upper_bound set x
+def is_least_upper_bound (set : Set ℝ) (M : ℝ) :=
+  ∀ m : ℝ, is_upper_bound set m → lt M m
+def supremum (set : Set ℝ) := Σ' x : ℝ, is_least_upper_bound set x
+def unique_supremum (set : Set ℝ) (x : ℝ) (y: ℝ) : is_least_upper_bound set x → is_least_upper_bound set y → x = y :=
+  λ lub_x lub_y ↦ sorry
+def sup : (set : Set ℝ) → is_bounded set → supremum set := sorry
