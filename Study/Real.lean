@@ -32,26 +32,41 @@ def lt_totality : ∀ x y : ℝ,
     lt x y ∧ ¬(lt y x) ∧ ¬(x = y)
   ∨ lt y x ∧ ¬(lt x y) ∧ ¬(x = y)
   ∨ (x = y ∧ ¬(lt x y) ∧ ¬(lt y x)) := sorry
-def lt_trans : ∀ x y z : ℝ, lt x y ∧ lt y z → lt x z := sorry
-def lt_sum : ∀ x y z : ℝ, lt y z → lt (add x y) (add x z) := sorry
-def lt_mul : ∀ x y z : ℝ, lt zero x → lt y z → lt (mul x y) (mul x z) := sorry
+def lt_trans : ∀ {x y z : ℝ}, lt x y → lt y z → lt x z := sorry
+def lt_add : ∀ x {y z : ℝ}, lt y z → lt (add x y) (add x z) := sorry
+def lt_mul : ∀ x {y z : ℝ}, lt zero x → lt y z → lt (mul x y) (mul x z) := sorry
 
+def lt_addr : ∀ z {x y : ℝ}, lt x y → lt (add x z) (add y z) := sorry
 def lte (x : ℝ) (y : ℝ) := x = y ∨ lt x y
-
--- notation (priority := high)
-
--- def is_nat (a : ℝ) : Prop := a = zero ∨ ∃ n : ℝ, is_nat n ∧ add one n = a
+def lt_promote : ∀ {x y : ℝ}, lt x y → lte x y := sorry
+def lte_add : ∀ x {y z : ℝ}, lte y z → lte (add x y) (add x z) := sorry
+def lt_lte_trans : ∀ {x y z : ℝ}, lt x y → lte y z → lt x z := sorry
+def lte_lt_trans : ∀ {x y z : ℝ}, lte x y → lt y z → lt x z := sorry
+def lte_trans : ∀ {x y z : ℝ}, lte x y → lte y z → lte x z := sorry
 
 def neg := λ x : ℝ => (add_inverse x).1
-def div (x y : ℝ) (non_zero : zero ≠ y) := (mul_inverse y non_zero).1
+def neg_uniqueness (x : ℝ) (y₀ : ℝ) (y₁ : ℝ) (y₀_neg : add x y₀ = zero) (y₁_neg : add x y₁ = zero) : y₀ = y₁ :=
+  let ⟨_, _, uniqueness⟩ := add_inverse x
+  let y₀_is_the_negative := uniqueness y₀ y₀_neg
+  let y₁_is_the_negative := uniqueness y₁ y₁_neg
+  Eq.trans (y₀_is_the_negative.symm) y₁_is_the_negative
+
+def recip (x : ℝ) (x_nonzero : zero ≠ x) := (mul_inverse x x_nonzero).1
+def recip_preserve_pos (x : ℝ) (x_pos : lt zero x) : lt zero (recip x sorry) := sorry
+def div (x y : ℝ) (non_zero : zero ≠ y) := mul x ((mul_inverse y non_zero).1)
+def sub : ℝ → ℝ → ℝ := λ x y => add x (neg y)
+def sub_distribute : ∀ x {y z : ℝ}, mul x (sub y z) = sub (mul x y) (mul x z) := sorry
 
 inductive is_nat : ℝ → Prop
   | one_is_nat : is_nat one
   | succ_is_nat : ∀ n : ℝ, is_nat n → is_nat (add one n)
 def ℕ : Set ℝ := is_nat
-def is_integer : ℝ → Prop := λ x ↦ is_nat x ∨ is_nat (neg x)
+def nat_nonzero {n : ℝ} : n ∈ ℕ → zero ≠ n := sorry
+def nat_pos {n : ℝ} : n ∈ ℕ → lt zero n := sorry
+def is_integer : ℝ → Prop := λ x ↦ is_nat x ∨ x = zero ∨ is_nat (neg x)
 def ℤ : Set ℝ := is_integer
-def is_rational : ℝ → Prop := λ x ↦ ∃ n m : ℝ, n ∈ ℤ → m ∈ ℕ → (m_nonzero : zero ≠ m) → div n m m_nonzero = x
+def is_rational : ℝ → Prop := λ x ↦ ∃ n m : ℝ, n ∈ ℤ ∧ (∃ m_is_nat : m ∈ ℕ, div n m (nat_nonzero m_is_nat) = x)
+def make_rat (n m : ℝ) (n_is_nat : n ∈ ℤ) (m_is_nat : m ∈ ℕ) : div n m (nat_nonzero m_is_nat) ∈ ℚ := sorry
 def ℚ : Set ℝ := is_rational
 
 def zero_is_neg_zero : (add_inverse zero).1 = zero :=
@@ -61,8 +76,6 @@ def zero_is_neg_zero : (add_inverse zero).1 = zero :=
 
 def interval : ℝ → ℝ → ℝ → Prop := λ lower upper x => lt lower x ∧ lt x upper
 def around_zero : ℝ → ℝ → Prop := λ upper => interval (neg upper) upper
-
-def sub : ℝ → ℝ → ℝ := λ x y => add x (neg y)
 
 def is_upper_bound (set : Set ℝ) (x : ℝ) := ∀ y : ℝ, y ∈ set → lt y x
 def is_bounded (set : Set ℝ) := ∃ x : ℝ, is_upper_bound set x
