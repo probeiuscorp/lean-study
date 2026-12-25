@@ -5,7 +5,7 @@ namespace Study
 namespace Theorems
 
 def subst.{u} {α : Sort u} {a b : α} (motive : α → Prop) (eq : a = b) (prop: motive a) : motive b
-  := sorry
+  := Eq.subst eq prop
 
 section Algebra
 
@@ -103,8 +103,22 @@ section Topology
 
 section Limits
 
-def converges_to (f : ℝ → ℝ) (x₀ : ℝ) (L : ℝ) := ∀ ε : ℝ, lt zero ε → ∃ δ : ℝ, lt zero ε → ∀ x : ℝ,
+def converges_to (f : ℝ → ℝ) (x₀ : ℝ) (L : ℝ) := ∀ ε : ℝ, lt zero ε → ∃ δ : ℝ, lt zero δ → ∀ x : ℝ,
   around_zero δ (sub x x₀) → around_zero ε (sub (f x) L)
 
-def converges : (f : ℝ → ℝ) → ∀ x : ℝ, converges_to f x (f x) :=
-  sorry
+def continuous (f : ℝ → ℝ) := ∀ x : ℝ, converges_to f x (f x)
+
+def const {α : Type} (x _ : α) := x
+
+def constant_converges_to (x₀ : ℝ) (y₀ : ℝ) : converges_to (const y₀) x₀ y₀ :=
+  λ ε ε_pos ↦
+    let δ := one
+    Exists.intro δ (λ _ x _ ↦
+      let y_is_y₀ : y₀ = (const y₀) x := rfl
+      let zero_is_diff := subst (zero = sub · y₀) y_is_y₀ (sub_self y₀).symm
+      let diff_above_bound := zero_is_diff ▸ (neg_rev_sign ε).1 (ε_pos)
+      let diff_below_bound := zero_is_diff ▸ ε_pos
+      ⟨diff_above_bound, diff_below_bound⟩
+    )
+def constant_continuous (y₀ : ℝ) : continuous (const y₀) :=
+  λ x ↦ constant_converges_to x y₀

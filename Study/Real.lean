@@ -55,6 +55,7 @@ def recip (x : ℝ) (x_nonzero : zero ≠ x) := (mul_inverse x x_nonzero).1
 def recip_preserve_pos (x : ℝ) (x_pos : lt zero x) : lt zero (recip x sorry) := sorry
 def div (x y : ℝ) (non_zero : zero ≠ y) := mul x ((mul_inverse y non_zero).1)
 def sub : ℝ → ℝ → ℝ := λ x y => add x (neg y)
+def sub_self (x : ℝ) : sub x x = zero := sorry
 def sub_distribute : ∀ x {y z : ℝ}, mul x (sub y z) = sub (mul x y) (mul x z) := sorry
 
 inductive is_nat : ℝ → Prop
@@ -73,6 +74,13 @@ def zero_is_neg_zero : (add_inverse zero).1 = zero :=
   let ⟨nz, nzpz_is_z, _⟩ := add_inverse zero
   let zpnz_is_nz := add_identity nz
   Eq.trans (Eq.symm zpnz_is_nz) nzpz_is_z
+
+def neg_rev_ord (x y : ℝ) : lt x y ↔ lt (neg y) (neg x) := sorry
+def neg_rev_sign (x : ℝ) : lt zero x ↔ lt (neg x) zero :=
+  let rev_ord := neg_rev_ord zero x
+  ⟨ λ x ↦ zero_is_neg_zero ▸ rev_ord.1 x
+  , λ y ↦ rev_ord.2 (Eq.subst zero_is_neg_zero.symm y)
+  ⟩
 
 def interval : ℝ → ℝ → ℝ → Prop := λ lower upper x => lt lower x ∧ lt x upper
 def around_zero : ℝ → ℝ → Prop := λ upper => interval (neg upper) upper
